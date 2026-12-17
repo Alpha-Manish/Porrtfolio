@@ -39,20 +39,38 @@ function initMobileMenu() {
   const mobileToggle = document.querySelector('.mobile-nav-toggle');
   const navLinks = document.querySelector('.nav-links');
   const links = document.querySelectorAll('.nav-links a');
+  if (!mobileToggle || !navLinks) return;
 
-  mobileToggle.addEventListener('click', () => {
-    mobileToggle.classList.toggle('open');
-    navLinks.classList.toggle('open');
+  function closeMenu() {
+    mobileToggle.classList.remove('open');
+    navLinks.classList.remove('open');
+    mobileToggle.setAttribute('aria-expanded', 'false');
+    document.body.style.overflow = '';
+  }
+
+  mobileToggle.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const isOpen = navLinks.classList.toggle('open');
+    mobileToggle.classList.toggle('open', isOpen);
+    mobileToggle.setAttribute('aria-expanded', isOpen.toString());
     // Lock body scroll when mobile menu is open
-    document.body.style.overflow = navLinks.classList.contains('open') ? 'hidden' : '';
+    document.body.style.overflow = isOpen ? 'hidden' : '';
   });
 
   links.forEach(link => {
-    link.addEventListener('click', () => {
-      mobileToggle.classList.remove('open');
-      navLinks.classList.remove('open');
-      document.body.style.overflow = '';
-    });
+    link.addEventListener('click', closeMenu);
+  });
+
+  document.addEventListener('click', (e) => {
+    if (navLinks.classList.contains('open') && !navLinks.contains(e.target) && !mobileToggle.contains(e.target)) {
+      closeMenu();
+    }
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && navLinks.classList.contains('open')) {
+      closeMenu();
+    }
   });
 }
 
@@ -133,8 +151,9 @@ function initParticlesBg() {
   let height = canvas.height = window.innerHeight;
 
   const particles = [];
-  const particleCount = 80;
-  const maxDistance = 140;
+  const isMobile = window.innerWidth < 768;
+  const particleCount = isMobile ? 35 : 80;
+  const maxDistance = isMobile ? 110 : 140;
 
   const mouse = {
     x: width / 2,
